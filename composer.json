@@ -1,0 +1,22 @@
+{
+    "require": {
+        "leafs/leaf": "v4.0",
+        "leafs/vite": "^0.3.0",
+        "leafs/inertia": "^4.3",
+        "leafs/blade": "^4.1"
+    },
+    "require-dev": {
+        "leafs/alchemy": "^4.0"
+    },
+    "scripts": {
+        "alchemy": "./vendor/bin/alchemy setup",
+        "test": "./vendor/bin/alchemy setup --test",
+        "lint": "./vendor/bin/alchemy setup --lint",
+        "actions": "./vendor/bin/alchemy setup --actions"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

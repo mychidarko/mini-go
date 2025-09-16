@@ -1,0 +1,8 @@
+vendor
+node_modules
+cache
+hot
+
+# Alchemy
+.alchemy
+.phpunit.result.cache
