@@ -3,7 +3,7 @@ import House from './house';
 import GrassPatch from './grass-patch';
 import Road from './road';
 import CharacterAvatar from './character';
-import { TOWN_GRID, TILE_SIZE } from './townMap';
+import { TOWN_GRID as INITIAL_GRID, TILE_SIZE } from './townMap';
 
 type CharacterType = {
   row: number;
@@ -58,6 +58,7 @@ const TrapTile: React.FC = () => (
 );
 
 const Town: React.FC = (): React.ReactElement => {
+  const [grid, setGrid] = React.useState(() => INITIAL_GRID.map(row => [...row]));
   const [userChar, setUserChar] = React.useState<CharacterType | null>(null);
   const [otherChars, setOtherChars] = React.useState<NpcType[]>([]);
   const [collectedKeys, setCollectedKeys] = React.useState<string[]>([]);
@@ -76,8 +77,8 @@ const Town: React.FC = (): React.ReactElement => {
       userChar = JSON.parse(saved);
     } else {
       userChar = {
-        row: getRandomInt(TOWN_GRID.length),
-        col: getRandomInt(TOWN_GRID[0].length),
+  row: getRandomInt(grid.length),
+  col: getRandomInt(grid[0].length),
         name: NAMES[getRandomInt(NAMES.length)],
         color: COLORS[getRandomInt(COLORS.length)],
         emoji: EMOJIS[getRandomInt(EMOJIS.length)],
@@ -89,14 +90,14 @@ const Town: React.FC = (): React.ReactElement => {
     // Randomize NPCs on every load, each with a key
     const npcs: NpcType[] = [];
     for (let i = 0; i < 8; i++) {
-      let row = getRandomInt(TOWN_GRID.length);
-      let col = getRandomInt(TOWN_GRID[0].length);
+      let row = getRandomInt(grid.length);
+      let col = getRandomInt(grid[0].length);
       while (
-        TOWN_GRID[row][col] !== 0 ||
+        grid[row][col] !== 0 ||
         (userChar && row === userChar.row && col === userChar.col)
       ) {
-        row = getRandomInt(TOWN_GRID.length);
-        col = getRandomInt(TOWN_GRID[0].length);
+        row = getRandomInt(grid.length);
+        col = getRandomInt(grid[0].length);
       }
       npcs.push({
         row,
@@ -122,32 +123,36 @@ const Town: React.FC = (): React.ReactElement => {
         let newCol = col;
         if (e.key === 'ArrowUp') newRow = Math.max(0, row - 1);
         if (e.key === 'ArrowDown')
-          newRow = Math.min(TOWN_GRID.length - 1, row + 1);
+          newRow = Math.min(grid.length - 1, row + 1);
         if (e.key === 'ArrowLeft') newCol = Math.max(0, col - 1);
         if (e.key === 'ArrowRight')
-          newCol = Math.min(TOWN_GRID[0].length - 1, col + 1);
+          newCol = Math.min(grid[0].length - 1, col + 1);
         // Prevent moving into house tiles
-        if (TOWN_GRID[newRow][newCol] === 2) {
+        if (grid[newRow][newCol] === 2) {
           return prev;
         }
         // Trap logic: if stepping on trap, show message and teleport after 5 seconds
-        if (TOWN_GRID[newRow][newCol] === 3) {
+        if (grid[newRow][newCol] === 3) {
           setTrapMessage('💥 Trap! You lost a key and got teleported!');
           setCollectedKeys((keys) =>
             keys.length > 0 ? keys.slice(0, -1) : keys
           );
           setPendingTrapTeleport({ name, color, emoji });
-          // Remove trap from grid
-          TOWN_GRID[newRow][newCol] = 0;
+          // Remove trap from grid (immutable update)
+          setGrid(g => {
+            const newGrid = g.map(row => [...row]);
+            newGrid[newRow][newCol] = 0;
+            return newGrid;
+          });
           // Generate new NPC with a key at a random empty location
-          let npcRow = getRandomInt(TOWN_GRID.length);
-          let npcCol = getRandomInt(TOWN_GRID[0].length);
+          let npcRow = getRandomInt(grid.length);
+          let npcCol = getRandomInt(grid[0].length);
           while (
-            TOWN_GRID[npcRow][npcCol] !== 0 ||
+            grid[npcRow][npcCol] !== 0 ||
             (userChar && npcRow === userChar.row && npcCol === userChar.col)
           ) {
-            npcRow = getRandomInt(TOWN_GRID.length);
-            npcCol = getRandomInt(TOWN_GRID[0].length);
+            npcRow = getRandomInt(grid.length);
+            npcCol = getRandomInt(grid[0].length);
           }
           setOtherChars((npcs) => [
             ...npcs,
@@ -191,11 +196,11 @@ const Town: React.FC = (): React.ReactElement => {
   React.useEffect(() => {
     if (trapMessage && pendingTrapTeleport) {
       const timeout = setTimeout(() => {
-        let tr = getRandomInt(TOWN_GRID.length);
-        let tc = getRandomInt(TOWN_GRID[0].length);
-        while (TOWN_GRID[tr][tc] !== 0) {
-          tr = getRandomInt(TOWN_GRID.length);
-          tc = getRandomInt(TOWN_GRID[0].length);
+        let tr = getRandomInt(grid.length);
+        let tc = getRandomInt(grid[0].length);
+        while (grid[tr][tc] !== 0) {
+          tr = getRandomInt(grid.length);
+          tc = getRandomInt(grid[0].length);
         }
         setUserChar({
           row: tr,
@@ -222,7 +227,7 @@ const Town: React.FC = (): React.ReactElement => {
         width: '100vw',
         height: '100vh',
         margin: 0,
-        aspectRatio: `${TOWN_GRID[0].length} / ${TOWN_GRID.length}`,
+  aspectRatio: `${grid[0].length} / ${grid.length}`,
         background: '#e0e0e0',
         border: 'none',
         overflow: 'hidden',
@@ -231,13 +236,13 @@ const Town: React.FC = (): React.ReactElement => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `repeat(${TOWN_GRID[0].length}, 1fr)`,
-          gridTemplateRows: `repeat(${TOWN_GRID.length}, 1fr)`,
+    gridTemplateColumns: `repeat(${grid[0].length}, 1fr)`,
+    gridTemplateRows: `repeat(${grid.length}, 1fr)`,
           width: '100%',
           height: '100%',
         }}
       >
-        {TOWN_GRID.flat().map((cell, idx) => {
+  {grid.flat().map((cell, idx) => {
           if (cell === 2) return <House key={idx} />;
           if (cell === 1) return <Road key={idx} />;
           if (cell === 3) return <TrapTile key={idx} />;
@@ -249,8 +254,8 @@ const Town: React.FC = (): React.ReactElement => {
         <div
           style={{
             position: 'absolute',
-            left: `calc(${userChar.col} / ${TOWN_GRID[0].length} * 100%)`,
-            top: `calc(${userChar.row} / ${TOWN_GRID.length} * 100%)`,
+            left: `calc(${userChar.col} / ${grid[0].length} * 100%)`,
+            top: `calc(${userChar.row} / ${grid.length} * 100%)`,
             transform: 'translate(-50%, -50%)',
             zIndex: 3,
           }}
@@ -268,8 +273,8 @@ const Town: React.FC = (): React.ReactElement => {
           key={char.key}
           style={{
             position: 'absolute',
-            left: `calc(${char.col} / ${TOWN_GRID[0].length} * 100%)`,
-            top: `calc(${char.row} / ${TOWN_GRID.length} * 100%)`,
+            left: `calc(${char.col} / ${grid[0].length} * 100%)`,
+            top: `calc(${char.row} / ${grid.length} * 100%)`,
             transform: 'translate(-50%, -50%)',
             zIndex: 2,
           }}
