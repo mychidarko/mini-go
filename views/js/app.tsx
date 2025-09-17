@@ -8,8 +8,8 @@ createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) =>
         resolvePageComponent(
-            `./pages/${name}.jsx`,
-            import.meta.glob('./pages/**/*.jsx')
+            `./pages/${name}.tsx`,
+            import.meta.glob('./pages/**/*.tsx')
         ),
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);

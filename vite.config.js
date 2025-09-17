@@ -9,7 +9,7 @@ export default defineConfig({
         react(),
         leaf({
             hotFile: "./hot",
-            input: ["views/js/app.js", "views/css/app.css"],
+            input: ["views/js/app.tsx", "views/css/app.css"],
             refresh: true,
         }),
     ],
