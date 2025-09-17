@@ -88,6 +88,17 @@ export const TOWN_GRID = (() => {
     }
   }
 
+  // Add traps (value 3) randomly, not on roads/houses
+  for (let t = 0; t < 20; t++) {
+    let tr = randomInt(rows);
+    let tc = randomInt(cols);
+    while (grid[tr][tc] !== 0) {
+      tr = randomInt(rows);
+      tc = randomInt(cols);
+    }
+    grid[tr][tc] = 3;
+  }
+
   return grid;
 })();
 
